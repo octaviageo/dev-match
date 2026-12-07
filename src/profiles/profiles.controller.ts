@@ -1,47 +1,46 @@
-import { Controller, Get, Query, Param, Post, Body, Put, Delete, HttpCode, HttpStatus } from '@nestjs/common';
+import { Controller, Get, Param, Body, Post, Put, Delete, HttpCode, HttpStatus } from '@nestjs/common';
 import { CreateProfileDto } from './dto/create-profile.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
+import { ProfilesService } from './profiles.service';
 
 @Controller('profiles')
 export class ProfilesController {
-    //GET  /profiles 
-    @Get()
-    findAll(@Query('location') location: string) {
-        return [{ location }];
-    }
+  constructor(
+    private profilesService: ProfilesService
+  ) {}
 
-    //GET /profiles/:id
-    @Get(':id')
-    findOne(@Param('id') id: string) {
-        return { id };
-    }
+  // GET /profiles
+  @Get()
+  findAll() {
+    return this.profilesService.findAll();
+  }
 
-    //POST /profiles
-    @Post()
-    create(@Body() createProfileDto: CreateProfileDto) {
-        return {
-            name: createProfileDto.name,
-            description: createProfileDto.description
-        }
-    }
+  // GET /profiles/:id
+  @Get(':id')
+  findOne(@Param('id') id: string) {
+    return this.profilesService.findOne(id);
+  }
 
-    //PUT /profiles/:id
-    @Put(':id')
-    update(
-        @Param('id') id: string, 
-        @Body() updateProfileDto: UpdateProfileDto) {
-        return {
-            id,
-            name: updateProfileDto.name,
-            description: updateProfileDto.description
-        }
-    }
+  // POST /profiles
+  @Post()
+  create(@Body() createProfileDto: CreateProfileDto) {
+    return this.profilesService.create(createProfileDto);
+  }
 
-    //Delete /profiles/:id
-    @Delete(':id')
-    @HttpCode(HttpStatus.NO_CONTENT)
-    remove(@Param('id') id: string) {
-        return;
-    }
+  // PUT /profiles/:id
+  @Put(':id')
+  update(
+    @Param('id') id: string,
+    @Body() updateProfileDto: UpdateProfileDto
+  ) {
+    return {
+      id,
+      ...updateProfileDto
+    };
+  }
 
+  // DELETE /profiles/:id
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  remove(@Param('id') id: string) {}
 }
