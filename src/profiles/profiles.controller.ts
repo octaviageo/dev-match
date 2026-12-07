@@ -1,7 +1,9 @@
-import { Controller, Get, Param, Body, Post, Put, Delete, HttpCode, HttpStatus } from '@nestjs/common';
+import { Controller, Get, Param, Body, Post, Put, Delete, HttpCode, HttpStatus, NotFoundException, 
+    ParseUUIDPipe, ValidationPipe } from '@nestjs/common';
 import { CreateProfileDto } from './dto/create-profile.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { ProfilesService } from './profiles.service';
+import type { UUID } from 'crypto';
 
 @Controller('profiles')
 export class ProfilesController {
@@ -17,30 +19,30 @@ export class ProfilesController {
 
   // GET /profiles/:id
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.profilesService.findOne(id);
+  findOne(@Param('id', ParseUUIDPipe) id: UUID) {
+     return this.profilesService.findOne(id);
+    
   }
 
   // POST /profiles
   @Post()
-  create(@Body() createProfileDto: CreateProfileDto) {
+  create(@Body(new ValidationPipe()) createProfileDto: CreateProfileDto) {
     return this.profilesService.create(createProfileDto);
   }
 
   // PUT /profiles/:id
   @Put(':id')
   update(
-    @Param('id') id: string,
-    @Body() updateProfileDto: UpdateProfileDto
+    @Param('id', ParseUUIDPipe) id: UUID,
+    @Body(new ValidationPipe()) updateProfileDto: UpdateProfileDto
   ) {
-    return {
-      id,
-      ...updateProfileDto
-    };
+    return this.profilesService.update(id, updateProfileDto);
   }
 
   // DELETE /profiles/:id
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  remove(@Param('id') id: string) {}
+  remove(@Param('id', ParseUUIDPipe) id: UUID) {
+    this.profilesService.delete(id);
+  }
 }
